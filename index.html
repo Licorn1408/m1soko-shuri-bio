@@ -6,8 +6,8 @@ body{margin:0;background:#060405;color:#faecdc;font:13px Arial,sans-serif;overfl
 main,canvas,#hero{position:fixed;inset:0;width:100%;height:100%}
 main{background:radial-gradient(ellipse at 50% 46%,#270709 0%,#100506 34%,#050404 72%)}
 #hero{display:grid;place-items:center;pointer-events:none}
-h1{position:absolute;top:39%;margin:0;white-space:nowrap;font:100px/1 Signature;transform:translateY(-50%);color:#fff3dd;text-shadow:0 0 42px #f7c39125}
-#float{width:min(72vh,77vw);position:absolute;top:52%;translate:0 -50%;animation:drift 9s ease-in-out infinite}
+h1{position:absolute;top:22%;margin:0;white-space:nowrap;font:100px/1 Signature;transform:translateY(-50%);color:#fff3dd;text-shadow:0 0 42px #f7c39125}
+#float{width:min(67vh,77vw);position:absolute;top:55%;translate:0 -50%;animation:drift 9s ease-in-out infinite}
 @keyframes drift{0%,100%{transform:translateY(-1vh) rotate(1deg)}50%{transform:translateY(1vh) rotate(-2deg)}}
 #coat{position:relative}img{width:100%;display:block}
 img+img{position:absolute;inset:0}
@@ -39,7 +39,7 @@ i:nth-child(even){height:13px}i:nth-child(3){height:19px}
 #close{position:absolute;right:5px;top:0;font:26px Georgia}
 blockquote{font:italic clamp(24px,2.4vw,36px)/1.22 Georgia;margin:24px 0 16px}
 #label{display:block;margin-top:40px;color:#c1ab9f}
-@media(max-width:650px){#panel{width:88%;left:6%;top:56%;padding:28px}#mark:before,#mark:after{width:16px}#hint{white-space:normal;width:90%}h1{top:36%}.small{font-size:9px}}
+@media(max-width:650px){#panel{width:88%;left:6%;top:56%;padding:28px}#mark:before,#mark:after{width:16px}#hint{white-space:normal;width:90%}h1{top:clamp(20%,calc(55% - 43vw),30%)}.small{font-size:9px}}
 
 .star{position:fixed;left:0;top:0;width:44px;height:44px;white-space:nowrap;display:flex;justify-content:center;align-items:flex-start;overflow:visible;padding:40px 0 0;font:11px Arial;letter-spacing:.1em;text-shadow:0 1px 5px #000,0 0 8px #000;color:#fff4e8}
 .star:hover,.star:focus-visible{color:white;text-shadow:0 0 7px #ffe2af}
@@ -66,7 +66,8 @@ canvas,.star{touch-action:none;-webkit-touch-callout:none}
 #hint,#mark{pointer-events:none}
 #touchTip{display:none}
 @media(pointer:coarse),(max-width:650px){
- #float{width:min(72dvh,88vw)}
+ #float{width:min(67dvh,88vw)}
+ h1{top:clamp(21%,calc(55% - 43vw),30%)}
  #mixer,#back{top:max(10px,env(safe-area-inset-top))}
  #mixer{right:max(14px,env(safe-area-inset-right))}
  #back{left:max(5px,env(safe-area-inset-left));min-height:44px}
@@ -104,13 +105,13 @@ el.style.clipPath='polygon('+s+')'
 el.animate([{opacity:0,transform:['translateY(-50%)','translate(-44%,15%) rotate(18deg)','translate(44%,22%) rotate(-20deg)','translateY(40%)'][i]},{opacity:1,transform:'none'}],{duration:1420,delay:[370,200,270,0][i],easing:'cubic-bezier(.22,.72,.24,1)',fill:'backwards'})
 })
 setTimeout(()=>{base.style.clipPath='';coat.replaceChildren(base)},1850)
-let W,H,F
+let W,H,F,dpr,pose
 const touchMode=matchMedia('(pointer:coarse)').matches
 if(touchMode)$('#hint').textContent='Веди пальцем для движения · Сведи два пальца для возврата'
 function resize(){
-W=innerWidth;H=innerHeight;F=Math.min(W,H);let r=Math.min(devicePixelRatio,touchMode?1.35:1.6)
+W=innerWidth;H=innerHeight;F=Math.min(W,H);pose=null;let r=dpr=Math.min(devicePixelRatio,touchMode?Math.min(1.12,Math.sqrt(540000/(W*H))):1.6)
 cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0)
-title.style.fontSize='100px';title.style.fontSize=Math.min(H*.36,W*91/title.offsetWidth)+'px'
+title.style.fontSize='100px';title.style.fontSize=Math.min(H*.275,W*91/title.offsetWidth)+'px'
 }
 onresize=resize;resize();document.fonts.ready.then(resize)
 title.animate([{opacity:0},{opacity:1}],{duration:1350})
@@ -213,7 +214,7 @@ const stars=[
 function drawStars(t,depth,x0,y0,z0,f){
  for(const a of stars){
   const show=depth>.92&&!selected&&f<.04&&p>.93
-  a.btn.hidden=!show
+  if(a.btn.hidden===show)a.btn.hidden=!show
   if(depth<.02)continue
   if(!f||a.x===undefined){
    a.x=aimX*2.7+a.u*W/F*a.z
@@ -267,7 +268,7 @@ function show(a){
 
 const clamp=(a,b=0,c=1)=>Math.max(b,Math.min(c,a)),smooth=a=>clamp(a)**2*(3-2*clamp(a))
 let seed=53,rand=()=>((seed=seed*16807%2147483647)/2147483647)
-const fibers=Array.from({length:touchMode?960:1580},(_,id)=>({id,x:(rand()-.5)*8,y:(rand()-.5)*3.6,z:.74+rand()*3.96,dir:rand()<.75?1:-1,bend:rand()-.5,size:.004+rand()*.015,dx:0,dy:0})).sort((a,b)=>b.z-a.z)
+const fibers=Array.from({length:touchMode?460:1580},(_,id)=>({id,x:(rand()-.5)*8,y:(rand()-.5)*3.6,z:.74+rand()*3.96,dir:rand()<.75?1:-1,bend:rand()-.5,size:.004+rand()*.015,dx:0,dy:0})).sort((a,b)=>b.z-a.z)
 let target=0,p=0,px=0,py=0,cx=0,cy=0,mx=-999,my=-999,drag,selected,focus=0,points=[],last=0
 function leave(){selected=null;panel.hidden=true}
 function back(){leave();target=0;px=aimX*2.7;py=aimY*1.7}
@@ -351,7 +352,7 @@ let aimX=0,aimY=0,mask,velocity=0
 function aim(x,y){
  if(p>.002||target>0||!base.naturalWidth)return
  floating.style.animationPlayState='paused'
- const r=floating.getBoundingClientRect(),m=new DOMMatrix(getComputedStyle(floating).transform)
+ const {r,m}=pose=readPose()
  const off=new DOMPoint(x-r.x-r.width/2,y-r.y-r.height/2).matrixTransform(m.inverse())
  const n=144
  if(!mask){
@@ -368,6 +369,10 @@ function aim(x,y){
   }
  }
  px=aimX*2.7;py=aimY*1.7
+}
+function readPose(){
+ const r=floating.getBoundingClientRect(),m=new DOMMatrix(getComputedStyle(floating).transform)
+ return {r,m,w:floating.offsetWidth,h:base.offsetHeight||floating.offsetWidth*.95}
 }
 function surface(w,h){
  let c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')
@@ -409,49 +414,74 @@ function filament(curve){
  let fade=b.createLinearGradient(0,0,0,800)
  fade.addColorStop(0,'black');fade.addColorStop(.46,'#000c');fade.addColorStop(.95,'transparent')
  b.fillStyle=fade;b.fillRect(0,0,390,800)
+ if(touchMode){
+  const small=surface(78,160),far=surface(39,80)
+  small.drawImage(b.canvas,0,0,78,160)
+  far.drawImage(small.canvas,0,0,39,80)
+  return [small.canvas,far.canvas]
+ }
  const soft=surface(195,400);soft.filter='blur(1.7px)';soft.drawImage(b.canvas,0,0,195,400)
  return [b.canvas,soft.canvas]
 }
 const forms=[-124,-88,-53,-22,36,68,92,128].map(filament)
 const nap=surface(768,768)
-for(let i=0;i<68000;i++){
+for(let i=0;i<(touchMode?42000:68000);i++){
  let x=rand()*768,y=rand()*768,s=Math.sin(x*.012+y*.009),len=3+rand()*13
  nap.strokeStyle=rand()<.54?'rgba(255,80,100,.22)':'rgba(20,0,6,.45)'
  nap.lineWidth=.4+rand()*1.2;nap.beginPath();nap.moveTo(x,y);nap.lineTo(x+len*(s-.4),y-len);nap.stroke()
 }
 const weave=ctx.createPattern(nap.canvas,'repeat')
-function napScale(p){return floating.offsetWidth*Math.exp(4.65*p)/6170}
+function napScale(p){return pose.w*Math.exp(4.65*p)/6170}
 function macro(p){
  let opacity=smooth((p-.16)/.34)*(1-smooth((p-.48)/.43))
  if(opacity<=0)return
  let scale=napScale(p)
  ctx.save();ctx.globalAlpha=opacity
- const rect=floating.getBoundingClientRect(),m=new DOMMatrix(getComputedStyle(floating).transform)
+ const {r:rect,m}=pose
  ctx.translate(rect.x+rect.width/2,rect.y+rect.height/2);ctx.transform(m.a,m.b,m.c,m.d,0,0);ctx.scale(scale,scale)
- const ax=aimX*6170*smooth(p/.44),ay=aimY*6170*base.offsetHeight/base.offsetWidth*smooth(p/.44)
+ const ax=aimX*6170*smooth(p/.44),ay=aimY*6170*pose.h/pose.w*smooth(p/.44)
+ if(touchMode&&p<.65)ctx.globalCompositeOperation='source-atop'
  ctx.translate(-ax,-ay);ctx.fillStyle=weave;ctx.fillRect(ax-W/scale,ay-H/scale,2*W/scale,2*H/scale)
  ctx.restore()
- if(p<.65){
+ if(!touchMode&&p<.65){
   ctx.save();ctx.globalCompositeOperation='destination-in'
   ctx.translate(rect.x+rect.width/2,rect.y+rect.height/2);ctx.transform(m.a,m.b,m.c,m.d,0,0)
-  const w=6170*scale,h=w*base.offsetHeight/base.offsetWidth
+  const w=6170*scale,h=w*pose.h/pose.w
   ctx.globalAlpha=1
   ctx.drawImage(base,-w/2-ax*scale,-h/2-ay*scale,w,h)
   ctx.restore()
  }
 }
 let lock
+const backBtn=$('#back'),enterBtn=$('#enter'),mark=$('#mark'),hint=$('#hint')
+function hidden(el,value){if(el.hidden!==value)el.hidden=value}
+function mobileCoat(zoom,shift){
+ const {r,m,w,h}=pose
+ ctx.save()
+ ctx.translate(r.x+r.width/2,r.y+r.height/2)
+ ctx.transform(m.a,m.b,m.c,m.d,0,0)
+ // Sample just the visible source rectangle, even at maximum magnification.
+ const half=(Math.hypot(W,H)*.55+32)/zoom
+ const u=w*(.5+aimX*shift/zoom),v=h*(.5+aimY*shift/zoom)
+ const x=Math.max(0,u-half),y=Math.max(0,v-half)
+ const sw=Math.min(w,u+half)-x,sh=Math.min(h,v+half)-y
+ ctx.drawImage(base,x/w*base.naturalWidth,y/h*base.naturalHeight,sw/w*base.naturalWidth,sh/h*base.naturalHeight,(x-u)*zoom,(y-v)*zoom,sw*zoom,sh*zoom)
+ ctx.restore()
+}
 
 function draw(now){
 requestAnimationFrame(draw)
+if(touchMode&&now-last<15)return
 let dt=Math.min(.05,(now-last)/1000);last=now
+if(p>0&&!pose)pose=readPose()
+if(target>0&&!pose)pose=readPose()
 let t=reduced?0:now*.001,k=1-Math.exp(-dt*6)
 let dist=target-p
 const rate=drag&&touchMode?12:4.15
 velocity+=(dist*rate*rate-velocity*2*rate)*dt
 p=clamp(p+velocity*dt)
 if(Math.abs(dist)<.0006&&Math.abs(velocity)<.005){p=target;velocity=0}
-if(!p&&!target&&!drag)floating.style.animationPlayState="running"
+if(!p&&!target&&!drag){floating.style.animationPlayState='running';pose=null}
 const panK=drag&&touchMode?1-Math.exp(-dt*20):k
 cx+=(px-cx)*panK;cy+=(py-cy)*panK
 if(selected)lock=selected
@@ -459,17 +489,26 @@ focus=clamp(focus+(selected?1:-1)*dt*(reduced?8:1.05))
 let f=smooth(focus)
 if(selected&&focus===1&&panel.hidden)show(selected)
 let inside=p>.92
-$('#back').hidden=target<.01;$('#enter').hidden=p>.05||!!drag;$('#mark').hidden=p>.1;$('#hint').hidden=!inside||!!selected
+hidden(backBtn,target<.01);hidden(enterBtn,p>.05||!!drag);hidden(mark,p>.1);hidden(hint,!inside||!!selected)
 title.style.opacity=1-smooth(p*3)
 const zoom=Math.exp(Math.min(.91,p)*4.65),shift=zoom*smooth(p/.44)
-coat.style.transform='translate('+(-aimX*100*shift)+'%,'+(-aimY*100*shift)+'%) scale('+zoom+')'
-hero.style.opacity=1
-hero.style.visibility=p>.915?'hidden':'visible'
-ctx.globalAlpha=1;ctx.clearRect(0,0,W,H)
-if(p<.16){for(const a of stars)a.btn.hidden=true;return}
+ctx.globalAlpha=1
+if(p>=.91){ctx.fillStyle='#080104';ctx.fillRect(0,0,W,H)}
+else ctx.clearRect(0,0,W,H)
+if(touchMode){
+ const inCanvas=p>.001&&base.naturalWidth>0
+ floating.style.visibility=inCanvas?'hidden':'visible'
+ if(inCanvas&&p<.91)mobileCoat(zoom,shift)
+}else{
+ coat.style.transform='translate('+(-aimX*100*shift)+'%,'+(-aimY*100*shift)+'%) scale('+zoom+')'
+ hero.style.visibility=p>.915?'hidden':'visible'
+}
+if(p<.16){for(const a of stars)hidden(a.btn,true);return}
+if(p<.91){
 macro(p)
 ctx.globalAlpha=smooth((p-.43)/.48)
 ctx.fillStyle='#080104';ctx.fillRect(0,0,W,H)
+}
 let z0=-8.5*(1-smooth((p-.29)/.71))
 const free=smooth((p-.68)/.31)
 let x0=aimX*2.7*(1-free)+cx*free,y0=aimY*1.7*(1-free)+cy*free
@@ -478,19 +517,20 @@ let mobile=W<650
 x0+=(lock.x+(mobile?0:.14*W/F*.64)-x0)*f
 y0+=(lock.y+(mobile?.245*H/F*.64:0)-y0)*f
 z0+=(lock.z-.64-z0)*f}
-points=[]
+points.length=0
 const reveal=smooth((p-.23)/.33)
 const clothScale=napScale(p),depth=smooth((p-.31)/.55)
-const aspect=base.offsetHeight/base.offsetWidth
-const clothAngle=new DOMMatrix(getComputedStyle(floating).transform)
-const rc=floating.getBoundingClientRect()
+const aspect=pose.h/pose.w
+const {r:rc,m:clothAngle}=pose
 const ox=rc.x+rc.width/2-W/2,oy=rc.y+rc.height/2-H/2
-if(!reveal){for(const a of stars)a.btn.hidden=true;return}
+if(!reveal){for(const a of stars)hidden(a.btn,true);return}
 for(let a of fibers){
 let z=a.z-z0;if(z<.22)continue
 let scale=F/z
 // Each tip starts at a fixed coordinate in the moving pile, then rises into the 3D field.
 const phase=(a.id*0.61803398875)%1
+const visibility=reveal*smooth((p-.25-phase*.16)/.16)
+if(visibility<.002)continue
 const growth=smooth((p-.23-phase*.19)/.5)
 const offset=1-smooth(p/.44)
 const rx=((a.x-aimX*2.7)*150+aimX*6170*offset)*clothScale,ry=((a.y-aimY*1.7)*150+aimY*6170*aspect*offset)*clothScale
@@ -503,14 +543,15 @@ const length=full*growth+clothScale*9*(1-growth)
 Y-=a.dir*length*(1-depth)*.73
 X-=a.bend*.53*length*(1-depth)*.73
 if(X< -scale||X>W+scale||Y< -scale||Y>H+scale)continue
-let dx=X-mx,dy=Y-my,r=Math.hypot(dx,dy),force=Math.max(0,1-r/160)*(1-f)*smooth((p-.68)/.25)
+let dx=X-mx,dy=Y-my,r=mx<0?Infinity:Math.sqrt(dx*dx+dy*dy),force=Math.max(0,1-r/160)*(1-f)*smooth((p-.68)/.25)
 a.dx+=(dx*force*.65-a.dx)*k;a.dy+=(dy*force*.65-a.dy)*k
 let sway=a.dx+growth*scale*.044*Math.sin(t*.68+a.id)*(1-f)
 X+=sway
 Y+=a.dy+growth*scale*.022*Math.cos(t*.55+a.id)*(1-f)
 a.X=X;a.Y=Y
 let light=clamp(1.34-z*.25,.23,1)*smooth((z-.22)/.48)*(1-(a===lock?0:.9*f))
-let width=scale*(.10+a.size*7)*growth+clothScale*7*(1-growth)
+let width=(scale*(.10+a.size*7)*growth+clothScale*7*(1-growth))*(touchMode?1.17:1)
+if(X+width+length*.36<0||X-width-length*.36>W||Y+Math.max(0,a.dir*length)<-26||Y+Math.min(0,a.dir*length)>H+26)continue
 const softness=clamp(smooth((z-2.95)/1.8)+smooth((1.05-z)/.5))*(a===lock?1-f:1)
 let tint=.58
 if(mask&&depth<1){
@@ -520,18 +561,27 @@ if(mask&&depth<1){
  tint=(mask[idx+3]||0)/255*(.28+(mask[idx]||0)/310)
 }
 
-ctx.save();ctx.globalAlpha=reveal*(tint*(1-depth)+light*depth)*smooth((p-.25-phase*.16)/.16)
-ctx.translate(X,Y);ctx.transform(1,0,a.bend*.53-sway/length,a.dir,0,0)
-const sprites=forms[a.id%8],alpha=ctx.globalAlpha
-if(softness<1){ctx.globalAlpha=alpha*(1-softness);ctx.drawImage(sprites[0],-width/2,-length*.0525,width,length)}
-if(softness>0){ctx.globalAlpha=alpha*softness;ctx.drawImage(sprites[1],-width/2,-length*.0525,width,length)}
-ctx.restore()
+const sprites=forms[a.id%8],alpha=visibility*(tint*(1-depth)+light*depth)
+if(alpha>.004){
+ ctx.setTransform(dpr,0,dpr*(a.bend*.53-sway/length),dpr*a.dir,dpr*X,dpr*Y)
+ if(touchMode){
+  ctx.globalAlpha=alpha
+  ctx.drawImage(sprites[softness>.55?1:0],-width/2,-length*.0525,width,length)
+ }else{
+  if(softness<1){ctx.globalAlpha=alpha*(1-softness);ctx.drawImage(sprites[0],-width/2,-length*.0525,width,length)}
+  if(softness>0){ctx.globalAlpha=alpha*softness;ctx.drawImage(sprites[1],-width/2,-length*.0525,width,length)}
+ }
+}
 if(X<-30||X>W+30||Y<-30||Y>H+30)continue
+const glowAlpha=light*smooth((p-.55-phase*.13)/.3)*(.57+.43*phase)
+if(glowAlpha<.005)continue
+ctx.setTransform(dpr,0,0,dpr,0,0)
 points.push(a)
-let size=(3+F*.019/z)*(.48+.65*phase)*(1+.12*Math.sin(a.id+t*1.5)+.6*force)
-ctx.globalAlpha=light*smooth((p-.55-phase*.13)/.3)*(.32+.68*phase)
+let size=(3.7+F*.021/z)*(.62+.57*phase)*(1+.12*Math.sin(a.id+t*1.5)+.6*force)
+ctx.globalAlpha=Math.min(1,glowAlpha*1.17)
 ctx.drawImage(glow,X-size,Y-size,size*2,size*2)
 }
+ctx.setTransform(dpr,0,0,dpr,0,0)
 ctx.globalAlpha=1
 drawStars(t,depth,x0,y0,z0,f)
 }
