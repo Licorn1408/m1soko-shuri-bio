@@ -211,14 +211,33 @@ const stars=[
  btn.onclick=()=>{if(!selected&&p>.92){target=1;selected=a}}
  return a
 })
+// Shuffle only while the whole set is invisible. Keep the same world positions when panning.
+let placed=false
+const slots=stars.map(a=>[a.u,a.v])
+function placeStars(){
+ const layout=slots.slice()
+ for(let i=layout.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1))
+  const temp=layout[i];layout[i]=layout[j];layout[j]=temp
+ }
+ if(layout[0]===stars[0].slot)layout.push(layout.shift())
+ const flip=Math.random()<.5?-1:1
+ for(const [i,a] of stars.entries()){
+  a.slot=layout[i]
+  a.u=flip*a.slot[0]+(Math.random()-.5)*.064
+  a.v=a.slot[1]+(Math.random()-.5)*.058
+  a.z=1.5+Math.random()*.55
+ }
+ placed=true
+}
 function drawStars(t,depth,x0,y0,z0,f){
  for(const a of stars){
   const show=depth>.92&&!selected&&f<.04&&p>.93
   if(a.btn.hidden===show)a.btn.hidden=!show
   if(depth<.02)continue
   if(!f||a.x===undefined){
-   a.x=aimX*2.7+a.u*W/F*a.z
-   a.y=aimY*1.7+a.v*H/F*a.z
+   a.x=aimX*2.7+a.u*Math.min(W,Math.max(1,W-(a.url?118:70))/.75)/F*a.z
+   a.y=aimY*1.7+a.v*Math.min(H,Math.max(1,H-155)/.75)/F*a.z
   }
   const z=a.z-z0
   if(z<.2)continue
@@ -488,6 +507,8 @@ if(selected)lock=selected
 focus=clamp(focus+(selected?1:-1)*dt*(reduced?8:1.05))
 let f=smooth(focus)
 if(selected&&focus===1&&panel.hidden)show(selected)
+if(p<.49)placed=false
+if(!placed&&p>=.54)placeStars()
 let inside=p>.92
 hidden(backBtn,target<.01);hidden(enterBtn,p>.05||!!drag);hidden(mark,p>.1);hidden(hint,!inside||!!selected)
 title.style.opacity=1-smooth(p*3)
